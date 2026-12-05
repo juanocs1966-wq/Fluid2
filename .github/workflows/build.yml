@@ -14,11 +14,15 @@ jobs:
           gradle-version: "9.6.0"
       - name: Compilar
         run: |
-          DIR=$(dirname "$(find . -name settings.gradle -not -path './.git/*' | head -1)")
+          mkdir -p /tmp/mod
+          unzip -q -o "$(find . -name '*.zip' -not -path './.git/*' | head -1)" -d /tmp/mod
+          DIR=$(dirname "$(find /tmp/mod -name settings.gradle | head -1)")
           echo "Proyecto encontrado en: $DIR"
           cd "$DIR"
           gradle build --no-daemon
+          mkdir -p "$GITHUB_WORKSPACE/salida"
+          cp build/libs/fluidez-*.jar "$GITHUB_WORKSPACE/salida/"
       - uses: actions/upload-artifact@v4
         with:
           name: fluidez-jar
-          path: "**/build/libs/fluidez-*.jar"
+          path: salida/*.jar
